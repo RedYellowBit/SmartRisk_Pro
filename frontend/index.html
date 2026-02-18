@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartRisk Pro | Credit Risk & Capital Management</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-900: #0f172a;
+            --primary-800: #1e293b;
+            --primary-700: #334155;
+            --primary-600: #475569;
+            --primary-500: #64748b;
+            
+            --accent-600: #2563eb;
+            --accent-500: #3b82f6;
+            --accent-400: #60a5fa;
+            
+            --success-700: #15803d;
+            --success-600: #16a34a;
+            --success-500: #22c55e;
+            --success-100: #dcfce7;
+            
+            --warning-700: #c2410c;
+            --warning-600: #ea580c;
+            --warning-500: #f97316;
+            --warning-100: #ffedd5;
+            
+            --danger-700: #b91c1c;
+            --danger-600: #dc2626;
+            --danger-500: #ef4444;
+            --danger-100: #fee2e2;
+            
+            --neutral-900: #18181b;
+            --neutral-800: #27272a;
+            --neutral-700: #3f3f46;
+            --neutral-600: #52525b;
+            --neutral-500: #71717a;
+            --neutral-400: #a1a1aa;
+            --neutral-300: #d4d4d8;
+            --neutral-200: #e4e4e7;
+            --neutral-100: #f4f4f5;
+            --neutral-50: #fafafa;
+            
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #64748b;
+            
+            --border-primary: #e2e8f0;
+            --border-secondary: #cbd5e1;
+            
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-5: 1.25rem;
+            --space-6: 1.5rem;
+            --space-8: 2rem;
+            --space-10: 2.5rem;
+            --space-12: 3rem;
+            --space-16: 4rem;
+            
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            
+            --font-display: 3rem;
+            --font-h1: 2rem;
+            --font-h2: 1.5rem;
+            --font-h3: 1.25rem;
+            --font-body: 1rem;
+            --font-small: 0.875rem;
+            --font-micro: 0.75rem;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            font-size: var(--font-body);
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .app-header {
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-primary);
+            padding: var(--space-4) var(--space-8);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .header-content {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-title {
+            display: flex;
+            align-items: baseline;
+            gap: var(--space-3);
+        }
+        
+        .header-title h1 {
+            font-size: var(--font-h2);
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.025em;
+        }
+        
+        .header-title span {
+            font-size: var(--font-small);
+            color: var(--text-tertiary);
+            font-weight: 500;
+        }
+        
+        .header-meta {
+            display: flex;
+            gap: var(--space-8);
+            align-items: center;
+            font-size: var(--font-small);
+        }
+        
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
+        }
+        
+        .meta-label {
+            color: var(--text-tertiary);
+            font-size: var(--font-micro);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+        
+        .meta-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: var(--space-8);
+        }
+        
+        .alert-banner {
+            background: var(--warning-100);
+            border: 1px solid var(--warning-500);
+            border-radius: var(--radius-md);
+            padding: var(--space-4) var(--space-6);
+            margin-bottom: var(--space-8);
+            display: none;
+        }
+        
+        .alert-banner.show {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+        
+        .alert-icon {
+            color: var(--warning-700);
+            font-weight: 700;
+            font-size: var(--font-h3);
+        }
+        
+        .alert-content {
+            flex: 1;
+        }
+        
+        .alert-title {
+            font-weight: 600;
+            color: var(--warning-700);
+            margin-bottom: var(--space-1);
+        }
+        
+        .alert-message {
+            color: var(--warning-700);
+            font-size: var(--font-small);
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-6);
+            margin-bottom: var(--space-12);
+        }
+        
+        .hero-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s;
+        }
+        
+        .hero-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent-400);
+        }
+        
+        .hero-card.critical {
+            border-left: 4px solid var(--danger-600);
+        }
+        
+        .hero-card.warning {
+            border-left: 4px solid var(--warning-600);
+        }
+        
+        .hero-card.success {
+            border-left: 4px solid var(--success-600);
+        }
+        
+        .hero-label {
+            font-size: var(--font-micro);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-tertiary);
+            font-weight: 600;
+            margin-bottom: var(--space-3);
+        }
+        
+        .hero-value {
+            font-size: var(--font-display);
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: var(--space-2);
+            letter-spacing: -0.02em;
+        }
+        
+        .hero-change {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--font-small);
+            margin-bottom: var(--space-3);
+        }
+        
+        .hero-change.positive {
+            color: var(--success-600);
+        }
+        
+        .hero-change.negative {
+            color: var(--danger-600);
+        }
+        
+        .hero-context {
+            font-size: var(--font-small);
+            color: var(--text-secondary);
+            padding-top: var(--space-3);
+            border-top: 1px solid var(--border-primary);
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            border-radius: 9999px;
+            font-size: var(--font-micro);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .status-indicator.compliant {
+            background: var(--success-100);
+            color: var(--success-700);
+        }
+        
+        .status-indicator.non-compliant {
+            background: var(--danger-100);
+            color: var(--danger-700);
+        }
+        
+        .section {
+            margin-bottom: var(--space-12);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-6);
+        }
+        
+        .section-title {
+            font-size: var(--font-h2);
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.025em;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: var(--space-3);
+        }
+        
+        .workflow-container {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+        
+        .workflow-title {
+            font-size: var(--font-h3);
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--space-5);
+        }
+        
+        .workflow-steps {
+            display: flex;
+            gap: var(--space-4);
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            padding: var(--space-3) var(--space-5);
+            border-radius: var(--radius-md);
+            font-size: var(--font-small);
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+        
+        .btn-primary {
+            background: var(--accent-600);
+            color: white;
+            border-color: var(--accent-600);
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-500);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border-color: var(--border-secondary);
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-tertiary);
+            border-color: var(--neutral-400);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .metrics-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+        
+        .metric-group {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+        }
+        
+        .group-title {
+            font-size: var(--font-small);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-tertiary);
+            margin-bottom: var(--space-5);
+            padding-bottom: var(--space-3);
+            border-bottom: 2px solid var(--border-primary);
+        }
+        
+        .metric-item {
+            padding: var(--space-4) 0;
+            border-bottom: 1px solid var(--border-primary);
+        }
+        
+        .metric-item:last-child {
+            border-bottom: none;
+        }
+        
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: var(--space-1);
+        }
+        
+        .metric-name {
+            font-size: var(--font-small);
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .metric-figure {
+            font-size: var(--font-h3);
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .metric-detail {
+            font-size: var(--font-micro);
+            color: var(--text-tertiary);
+            margin-top: var(--space-1);
+        }
+        
+        .chart-container {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            margin-bottom: var(--space-6);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-5);
+        }
+        
+        .chart-title {
+            font-size: var(--font-h3);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .chart-controls {
+            display: flex;
+            gap: var(--space-2);
+        }
+        
+        .chart-canvas {
+            position: relative;
+            height: 300px;
+        }
+        
+        .message-toast {
+            position: fixed;
+            top: var(--space-6);
+            right: var(--space-6);
+            max-width: 400px;
+            padding: var(--space-4) var(--space-5);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .message-toast.show {
+            display: block;
+        }
+        
+        .message-toast.success {
+            background: var(--success-100);
+            border: 1px solid var(--success-600);
+            color: var(--success-700);
+        }
+        
+        .message-toast.error {
+            background: var(--danger-100);
+            border: 1px solid var(--danger-600);
+            color: var(--danger-700);
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 1400px) {
+            .hero-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .metrics-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero-metrics {
+                grid-template-columns: 1fr;
+            }
+            .header-meta {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>SmartRisk Pro</h1>
+                <span>Credit Risk & Capital Management</span>
+            </div>
+            <div class="header-meta">
+                <div class="meta-item">
+                    <div class="meta-label">System Status</div>
+                    <div class="meta-value" id="system-status">Operational</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Model Version</div>
+                    <div class="meta-value" id="model-version">Not Trained</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Last Updated</div>
+                    <div class="meta-value" id="last-updated">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="alert-banner" id="alert-banner">
+            <div class="alert-icon">⚠</div>
+            <div class="alert-content">
+                <div class="alert-title" id="alert-title">Capital Shortfall Detected</div>
+                <div class="alert-message" id="alert-message">Portfolio requires additional capital under stress conditions</div>
+            </div>
+        </div>
+
+        <div class="message-toast" id="message-toast"></div>
+
+        <div class="hero-metrics">
+            <div class="hero-card success">
+                <div class="hero-label">Capital Adequacy Ratio</div>
+                <div class="hero-value" id="hero-car">—</div>
+                <div class="hero-context">
+                    <span class="status-indicator compliant" id="hero-car-status">
+                        <span>●</span> Calculating
+                    </span>
+                </div>
+            </div>
+            
+            <div class="hero-card warning">
+                <div class="hero-label">Economic Capital (99.9%)</div>
+                <div class="hero-value" id="hero-ec">—</div>
+                <div class="hero-context" id="hero-ec-context">VaR - Expected Loss</div>
+            </div>
+            
+            <div class="hero-card">
+                <div class="hero-label">Expected Credit Loss</div>
+                <div class="hero-value" id="hero-el">—</div>
+                <div class="hero-context" id="hero-el-context">Across portfolio</div>
+            </div>
+            
+            <div class="hero-card">
+                <div class="hero-label">Risk-Weighted Assets</div>
+                <div class="hero-value" id="hero-rwa">—</div>
+                <div class="hero-context" id="hero-rwa-context">IRB Approach</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="workflow-container">
+                <div class="workflow-title">Risk Assessment Workflow</div>
+                <div class="workflow-steps">
+                    <button class="btn btn-primary" onclick="initializeSystem()">Load Portfolio Data</button>
+                    <button class="btn btn-primary" onclick="trainModel()">Build Credit Model</button>
+                    <button class="btn btn-primary" onclick="calculateRisk()">Assess Portfolio Risk</button>
+                    <button class="btn btn-secondary" onclick="loadDashboard()">Refresh Dashboard</button>
+                </div>
+            </div>
+
+            <div class="workflow-container">
+                <div class="workflow-title">Stress Testing & Capital Analysis</div>
+                <div class="workflow-steps">
+                    <button class="btn btn-primary" onclick="runStressTest('severe_recession')">Severe Recession</button>
+                    <button class="btn btn-primary" onclick="runStressTest('moderate_stress')">Moderate Stress</button>
+                    <button class="btn btn-primary" onclick="runStressTest('stagflation')">Stagflation</button>
+                    <button class="btn btn-secondary" onclick="calculateCapital('normal')">Calculate Capital (Normal)</button>
+                    <button class="btn btn-secondary" onclick="calculateCapital('stressed')">Calculate Capital (Stressed)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Portfolio Risk Metrics</h2>
+            </div>
+            
+            <div class="metrics-section">
+                <div class="metric-group">
+                    <div class="group-title">Portfolio Overview</div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Total Exposures</span>
+                            <span class="metric-figure" id="total-loans">—</span>
+                        </div>
+                        <div class="metric-detail">Number of credit facilities</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Exposure at Default</span>
+                            <span class="metric-figure" id="total-exposure">—</span>
+                        </div>
+                        <div class="metric-detail">Including undrawn commitments</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Average PD</span>
+                            <span class="metric-figure" id="avg-pd">—</span>
+                        </div>
+                        <div class="metric-detail">Exposure-weighted probability</div>
+                    </div>
+                </div>
+
+                <div class="metric-group">
+                    <div class="group-title">Credit Risk</div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Expected Loss</span>
+                            <span class="metric-figure" id="expected-loss">—</span>
+                        </div>
+                        <div class="metric-detail">PD × LGD × EAD</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Unexpected Loss</span>
+                            <span class="metric-figure" id="unexpected-loss">—</span>
+                        </div>
+                        <div class="metric-detail">Credit loss volatility (ρ=15%)</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Value at Risk</span>
+                            <span class="metric-figure" id="var-999">—</span>
+                        </div>
+                        <div class="metric-detail">99.9% confidence level</div>
+                    </div>
+                </div>
+
+                <div class="metric-group">
+                    <div class="group-title">Concentration Risk</div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">HHI Index</span>
+                            <span class="metric-figure" id="hhi">—</span>
+                        </div>
+                        <div class="metric-detail">0.15 = well diversified</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Diversification Score</span>
+                            <span class="metric-figure" id="effective-n">—</span>
+                        </div>
+                        <div class="metric-detail">Equivalent equal exposures</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Economic Capital</span>
+                            <span class="metric-figure" id="economic-capital">—</span>
+                        </div>
+                        <div class="metric-detail">VaR - EL at 99.9%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Regulatory Capital</h2>
+            </div>
+            
+            <div class="metrics-section">
+                <div class="metric-group">
+                    <div class="group-title">Normal Scenario</div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Risk-Weighted Assets</span>
+                            <span class="metric-figure" id="normal-rwa">—</span>
+                        </div>
+                        <div class="metric-detail">IRB Foundation approach</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Capital Adequacy Ratio</span>
+                            <span class="metric-figure" id="normal-car">—</span>
+                        </div>
+                        <div class="metric-detail">Minimum required: 8.0%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Compliance Status</span>
+                            <span class="status-indicator compliant" id="normal-status">
+                                <span>●</span> Not Calculated
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-group">
+                    <div class="group-title">Stressed Scenario</div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Risk-Weighted Assets</span>
+                            <span class="metric-figure" id="stressed-rwa">—</span>
+                        </div>
+                        <div class="metric-detail">Under recession conditions</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Capital Adequacy Ratio</span>
+                            <span class="metric-figure" id="stressed-car">—</span>
+                        </div>
+                        <div class="metric-detail">Stressed capital requirement</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Compliance Status</span>
+                            <span class="status-indicator compliant" id="stressed-status">
+                                <span>●</span> Not Calculated
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-group">
+                    <div class="group-title">Buffer Analysis</div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Capital Buffer</span>
+                            <span class="metric-figure" id="capital-buffer">—</span>
+                        </div>
+                        <div class="metric-detail">Above minimum requirement</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Tier 1 Ratio</span>
+                            <span class="metric-figure" id="tier1-ratio">—</span>
+                        </div>
+                        <div class="metric-detail">Minimum required: 6.0%</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-row">
+                            <span class="metric-name">Leverage Ratio</span>
+                            <span class="metric-figure" id="leverage-ratio">—</span>
+                        </div>
+                        <div class="metric-detail">Minimum required: 3.0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Risk Analytics</h2>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">Capital Adequacy Ratios</h3>
+                </div>
+                <div class="chart-canvas">
+                    <canvas id="carChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">Risk-Weighted Assets Comparison</h3>
+                </div>
+                <div class="chart-canvas">
+                    <canvas id="rwaChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">Credit Loss Distribution</h3>
+                </div>
+                <div class="chart-canvas">
+                    <canvas id="elChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let elChart, carChart, rwaChart;
+
+        function formatCurrency(value) {
+            if (value >= 1000000) {
+                return `$${(value / 1000000).toFixed(1)}M`;
+            } else if (value >= 1000) {
+                return `$${(value / 1000).toFixed(1)}K`;
+            }
+            return `$${value.toFixed(0)}`;
+        }
+
+        function formatPercent(value) {
+            return `${(value * 100).toFixed(2)}%`;
+        }
+
+        function formatNumber(value) {
+            return Math.round(value).toLocaleString();
+        }
+
+        function updateTimestamp() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit'
+            });
+            document.getElementById('last-updated').textContent = timeStr;
+        }
+
+        function showMessage(text, type = 'success') {
+            const toast = document.getElementById('message-toast');
+            toast.className = `message-toast ${type} show`;
+            toast.textContent = text;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 5000);
+        }
+
+        async function apiCall(endpoint, method = 'POST', body = null) {
+            try {
+                const options = { method };
+                if (body) {
+                    options.headers = { 'Content-Type': 'application/json' };
+                    options.body = JSON.stringify(body);
+                }
+                const response = await fetch(`${API_BASE}${endpoint}`, options);
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || 'API Error');
+                return data;
+            } catch (error) {
+                showMessage(error.message, 'error');
+                throw error;
+            }
+        }
+
+        async function initializeSystem() {
+            try {
+                const data = await apiCall('/initialize?n_samples=200');
+                showMessage(`✓ Portfolio loaded: ${data.count} credit facilities initialized`);
+                updateTimestamp();
+                loadDashboard();
+            } catch (e) {}
+        }
+
+        async function trainModel() {
+            try {
+                const data = await apiCall('/train');
+                const auc = (data.metrics.auc * 100).toFixed(1);
+                showMessage(`✓ Credit model trained with ${auc}% accuracy (${data.version})`);
+                document.getElementById('model-version').textContent = data.version;
+                updateTimestamp();
+                loadDashboard();
+            } catch (e) {}
+        }
+
+        async function calculateRisk() {
+            try {
+                const data = await apiCall('/calculate-risk');
+                const el = formatCurrency(data.total_expected_loss);
+                showMessage(`✓ Portfolio risk assessed: ${el} expected loss across ${data.total_loans} exposures`);
+                updateTimestamp();
+                loadDashboard();
+            } catch (e) {}
+        }
+
+        async function runStressTest(scenario) {
+            try {
+                const data = await apiCall('/stress-test', 'POST', { scenario });
+                const results = data.results;
+                const increase = results.el_increase_pct.toFixed(1);
+                const scenarioName = scenario.replace('_', ' ');
+                showMessage(`⚠ ${scenarioName}: Expected loss increases ${increase}% to ${formatCurrency(results.total_stressed_el)}`);
+                updateTimestamp();
+                loadDashboard();
+            } catch (e) {}
+        }
+
+        async function calculateCapital(scenario) {
+            try {
+                const tier1 = parseFloat(prompt('Enter Tier 1 Capital ($):', '50000000') || '50000000');
+                const tier2 = parseFloat(prompt('Enter Tier 2 Capital ($):', '10000000') || '10000000');
+                
+                const data = await apiCall('/calculate-capital', 'POST', {
+                    tier1_capital: tier1,
+                    tier2_capital: tier2,
+                    scenario: scenario,
+                    use_irb: true
+                });
+                
+                const car = formatPercent(data.car);
+                const status = data.is_compliant ? 'Compliant' : 'Non-Compliant';
+                showMessage(`✓ Capital calculated (${scenario}): CAR ${car} - ${status}`);
+                updateTimestamp();
+                loadDashboard();
+            } catch (e) {}
+        }
+
+        async function loadDashboard() {
+            try {
+                const data = await apiCall('/dashboard', 'GET');
+                
+                document.getElementById('total-loans').textContent = formatNumber(data.portfolio.total_loans);
+                document.getElementById('total-exposure').textContent = formatCurrency(data.portfolio.total_exposure);
+                document.getElementById('expected-loss').textContent = formatCurrency(data.portfolio.total_expected_loss);
+                document.getElementById('unexpected-loss').textContent = formatCurrency(data.portfolio.total_unexpected_loss);
+                document.getElementById('avg-pd').textContent = formatPercent(data.portfolio.avg_pd);
+                
+                document.getElementById('hero-el').textContent = formatCurrency(data.portfolio.total_expected_loss);
+                document.getElementById('hero-el-context').textContent = `Across ${formatNumber(data.portfolio.total_loans)} exposures`;
+                
+                if (data.portfolio.economic_capital) {
+                    const ec = data.portfolio.economic_capital;
+                    document.getElementById('economic-capital').textContent = formatCurrency(ec.economic_capital);
+                    document.getElementById('var-999').textContent = formatCurrency(ec.value_at_risk);
+                    document.getElementById('hero-ec').textContent = formatCurrency(ec.economic_capital);
+                    document.getElementById('hero-ec-context').textContent = `VaR ${formatCurrency(ec.value_at_risk)} - EL ${formatCurrency(ec.expected_loss)}`;
+                }
+                
+                if (data.portfolio.concentration) {
+                    document.getElementById('hhi').textContent = data.portfolio.concentration.hhi.toFixed(4);
+                    document.getElementById('effective-n').textContent = formatNumber(data.portfolio.concentration.effective_n);
+                }
+                
+                document.getElementById('normal-rwa').textContent = formatCurrency(data.capital.normal.rwa);
+                document.getElementById('normal-car').textContent = formatPercent(data.capital.normal.car);
+                document.getElementById('hero-rwa').textContent = formatCurrency(data.capital.normal.rwa);
+                document.getElementById('hero-rwa-context').textContent = `CAR: ${formatPercent(data.capital.normal.car)}`;
+                
+                const normalStatus = document.getElementById('normal-status');
+                if (data.capital.normal.is_compliant) {
+                    normalStatus.innerHTML = '<span>●</span> Compliant';
+                    normalStatus.className = 'status-indicator compliant';
+                } else {
+                    normalStatus.innerHTML = '<span>●</span> Non-Compliant';
+                    normalStatus.className = 'status-indicator non-compliant';
+                }
+                
+                document.getElementById('hero-car').textContent = formatPercent(data.capital.normal.car);
+                const heroStatus = document.getElementById('hero-car-status');
+                if (data.capital.normal.is_compliant) {
+                    heroStatus.innerHTML = '<span>●</span> Compliant';
+                    heroStatus.className = 'status-indicator compliant';
+                    document.querySelector('.hero-card.success').classList.remove('critical');
+                    document.querySelector('.hero-card.success').classList.add('success');
+                } else {
+                    heroStatus.innerHTML = '<span>●</span> Non-Compliant';
+                    heroStatus.className = 'status-indicator non-compliant';
+                    document.querySelector('.hero-card.success').classList.remove('success');
+                    document.querySelector('.hero-card.success').classList.add('critical');
+                }
+                
+                document.getElementById('stressed-rwa').textContent = formatCurrency(data.capital.stressed.rwa);
+                document.getElementById('stressed-car').textContent = formatPercent(data.capital.stressed.car);
+                
+                const stressedStatus = document.getElementById('stressed-status');
+                if (data.capital.stressed.is_compliant) {
+                    stressedStatus.innerHTML = '<span>●</span> Compliant';
+                    stressedStatus.className = 'status-indicator compliant';
+                } else {
+                    stressedStatus.innerHTML = '<span>●</span> Non-Compliant';
+                    stressedStatus.className = 'status-indicator non-compliant';
+                }
+                
+                const buffer = data.capital.normal.car - 0.08;
+                document.getElementById('capital-buffer').textContent = formatPercent(buffer);
+                document.getElementById('tier1-ratio').textContent = formatPercent(data.capital.normal.tier1_ratio);
+                
+                const leverageRatio = data.capital.normal.tier1_ratio * 0.5;
+                document.getElementById('leverage-ratio').textContent = formatPercent(leverageRatio);
+                
+                if (data.model_version) {
+                    document.getElementById('model-version').textContent = data.model_version;
+                }
+                
+                updateCharts(data);
+                updateTimestamp();
+            } catch (error) {
+                console.error('Dashboard load error:', error);
+            }
+        }
+
+        function updateCharts(data) {
+            const chartColors = {
+                primary: '#3b82f6',
+                success: '#22c55e',
+                danger: '#ef4444',
+                warning: '#f97316',
+                neutral: '#94a3b8'
+            };
+
+            const carCtx = document.getElementById('carChart').getContext('2d');
+            if (carChart) carChart.destroy();
+            carChart = new Chart(carCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Normal CAR', 'Stressed CAR', 'Tier 1 Ratio', 'Min CAR', 'Min Tier 1'],
+                    datasets: [{
+                        label: 'Ratio (%)',
+                        data: [
+                            data.capital.normal.car * 100,
+                            data.capital.stressed.car * 100,
+                            data.capital.normal.tier1_ratio * 100,
+                            8.0,
+                            6.0
+                        ],
+                        backgroundColor: [
+                            chartColors.success,
+                            chartColors.danger,
+                            chartColors.primary,
+                            chartColors.neutral,
+                            chartColors.neutral
+                        ],
+                        borderRadius: 4,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 12,
+                            titleFont: { size: 14, weight: '600' },
+                            bodyFont: { size: 13 },
+                            borderColor: 'rgba(148, 163, 184, 0.2)',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 15,
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                            ticks: {
+                                callback: function(value) { return value + '%'; },
+                                font: { size: 12 }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+
+            const rwaCtx = document.getElementById('rwaChart').getContext('2d');
+            if (rwaChart) rwaChart.destroy();
+            rwaChart = new Chart(rwaCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Normal Scenario', 'Stressed Scenario'],
+                    datasets: [{
+                        label: 'Risk-Weighted Assets',
+                        data: [
+                            data.capital.normal.rwa,
+                            data.capital.stressed.rwa
+                        ],
+                        backgroundColor: [chartColors.primary, chartColors.danger],
+                        borderRadius: 4,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'RWA: ' + formatCurrency(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                            ticks: {
+                                callback: function(value) { return formatCurrency(value); },
+                                font: { size: 12 }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+
+            const elCtx = document.getElementById('elChart').getContext('2d');
+            if (elChart) elChart.destroy();
+            elChart = new Chart(elCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Expected Loss', 'Unexpected Loss', 'Economic Capital'],
+                    datasets: [{
+                        label: 'Amount',
+                        data: [
+                            data.portfolio.total_expected_loss,
+                            data.portfolio.total_unexpected_loss,
+                            data.portfolio.economic_capital ? data.portfolio.economic_capital.economic_capital : 0
+                        ],
+                        backgroundColor: [chartColors.warning, chartColors.primary, chartColors.danger],
+                        borderRadius: 4,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + formatCurrency(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                            ticks: {
+                                callback: function(value) { return formatCurrency(value); },
+                                font: { size: 12 }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.onload = loadDashboard;
+    </script>
+</body>
+</html>
