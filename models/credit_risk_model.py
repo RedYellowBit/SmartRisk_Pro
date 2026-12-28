@@ -3,6 +3,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split, cross_val_score
 from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.metrics import roc_auc_score, brier_score_loss
 from datetime import datetime
@@ -11,7 +12,7 @@ from models.model_registry import ModelRegistry, ModelMetadata
 class CreditRiskModel:
     def __init__(self, registry: ModelRegistry = None):
         self.model = LogisticRegression(random_state=42, max_iter=1000, class_weight='balanced')
-        self.scaler = StandardScaler()
+        self.scaler = None  # only legacy registry entries use a separate scaler
         self.calibrated_model = None
         self.is_trained = False
         self.version = None
@@ -84,22 +85,17 @@ class CreditRiskModel:
             X, y, test_size=test_size, random_state=42, stratify=y
         )
         
-        X_train_scaled = self.scaler.fit_transform(X_train)
-        X_test_scaled = self.scaler.transform(X_test)
-        
-        self.model.fit(X_train_scaled, y_train)
-        
-        self.calibrated_model = CalibratedClassifierCV(
-            self.model, method='isotonic', cv=3
-        )
-        self.calibrated_model.fit(X_train_scaled, y_train)
-        
-        y_pred_proba = self.calibrated_model.predict_proba(X_test_scaled)[:, 1]
+        # Fit a fresh scaler inside each calibration and CV training fold.
+        pipeline = make_pipeline(StandardScaler(), self.model)
+        self.calibrated_model = CalibratedClassifierCV(pipeline, method="isotonic", cv=3)
+        self.calibrated_model.fit(X_train, y_train)
+        self.scaler = None
+        y_pred_proba = self.calibrated_model.predict_proba(X_test)[:, 1]
         auc = roc_auc_score(y_test, y_pred_proba)
         brier = brier_score_loss(y_test, y_pred_proba)
         
         cv_scores = cross_val_score(
-            self.model, X_train_scaled, y_train, cv=5, scoring='roc_auc'
+            pipeline, X_train, y_train, cv=5, scoring='roc_auc'
         )
         
         self.is_trained = True
@@ -134,7 +130,7 @@ class CreditRiskModel:
             raise ValueError("Model not trained yet")
         
         X = df[self.features]
-        X_scaled = self.scaler.transform(X)
+        X_scaled = self.scaler.transform(X) if self.scaler is not None else X
         
         model_to_use = self.calibrated_model if self.calibrated_model else self.model
         pd_values = model_to_use.predict_proba(X_scaled)[:, 1]

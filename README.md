@@ -138,3 +138,31 @@ pytest --cov=.
 **Built for Risk Professionals**
 
 </div>
+
+## Reproducing the independent credit benchmark
+
+I. Yeh (2009), [Default of Credit Card Clients](https://doi.org/10.24432/C55S3H), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Download the original archive](https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clients.zip) outside this checkout. The benchmark verifies its checksum and selects 19 credit limit, repayment history, bill and payment features. It excludes customer ID, demographic columns and future default from inputs.
+
+```mermaid
+flowchart LR
+  UCI[30000 records] --> Split[Stratified seed 42]
+  Split --> Train[24000 train]
+  Train --> Prior
+  Train --> Logistic[Fold-local standardization and logistic model]
+  Logistic --> Calibration[Three-fold isotonic calibration]
+  Split --> Test[6000 held out]
+  Prior --> Metrics
+  Logistic --> Metrics
+  Calibration --> Metrics
+  Test --> Metrics
+```
+
+Use Python 3.10 in a fresh environment. Run `python -m pip install -r requirements.txt`, `python -m unittest`, then `python benchmark_credit.py /path/to/uci350.zip`. The independent benchmark does not write to the application registry. The loan API still uses its original five-feature contract. UCI lacks equivalent income and loan fields. Never present these figures as API accuracy.
+
+| Model | Accuracy at 0.5 | ROC AUC | Brier | ECE, 10 equal-width bins |
+| --- | ---: | ---: | ---: | ---: |
+| Training prevalence | 0.7788 | 0.5000 | 0.1723 | 0.00004 |
+| Logistic | 0.8092 | 0.7063 | 0.1471 | 0.0431 |
+| Isotonic ensemble | 0.8145 | 0.7128 | 0.1428 | 0.0113 |
+
+The constant predictor's low calibration error reflects similar class prevalence after stratification. It cannot rank clients. The fixed benchmark reproduced the same figures twice. This single historical cohort cannot establish future performance, fairness or regulatory suitability. The application now also fits scaling within calibration and cross-validation folds and can load existing separate scalers. Six regression tests pass, including previously failing zero downturn, exposure limits and fold isolation checks.

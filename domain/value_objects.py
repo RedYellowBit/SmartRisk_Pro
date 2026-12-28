@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import Optional
-from math import sqrt
+from math import sqrt, isfinite
 
 @dataclass(frozen=True)
 class ProbabilityOfDefault:
@@ -47,11 +47,11 @@ class LossGivenDefault:
     def __post_init__(self):
         if not 0 <= self.value <= 1:
             raise ValueError(f"LGD must be between 0 and 1, got {self.value}")
-        if self.downturn_value and not 0 <= self.downturn_value <= 1:
+        if self.downturn_value is not None and not 0 <= self.downturn_value <= 1:
             raise ValueError(f"Downturn LGD must be between 0 and 1, got {self.downturn_value}")
     
     def get_stressed(self) -> float:
-        if self.downturn_value:
+        if self.downturn_value is not None:
             return self.downturn_value
         
         stress_multiplier = 1.25 if self.seniority == "subordinated" else 1.15
@@ -69,7 +69,11 @@ class ExposureAtDefault:
     credit_conversion_factor: float = 0.75
     
     def __post_init__(self):
-        if self.value < 0:
+        if not isfinite(self.undrawn_commitment) or self.undrawn_commitment < 0:
+            raise ValueError("Undrawn commitment must be finite and non-negative")
+        if not 0 <= self.credit_conversion_factor <= 1:
+            raise ValueError("Conversion factor must lie in [0,1]")
+        if not isfinite(self.value) or self.value < 0:
             raise ValueError(f"EAD must be non-negative, got {self.value}")
     
     def get_total_exposure(self) -> float:
