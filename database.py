@@ -46,7 +46,7 @@ class RiskScore(Base):
 class PortfolioSummary(Base):
     __tablename__ = "portfolio_summary"
     __table_args__ = (
-        Index('idx_scenario_date', 'scenario', 'created_at'),
+        Index('idx_portfolio_scenario_date', 'scenario', 'created_at'),
     )
     
     id = Column(Integer, primary_key=True, index=True)
@@ -60,7 +60,7 @@ class PortfolioSummary(Base):
 class CapitalMetrics(Base):
     __tablename__ = "capital_metrics"
     __table_args__ = (
-        Index('idx_scenario_date', 'scenario', 'created_at'),
+        Index('idx_capital_scenario_date', 'scenario', 'created_at'),
     )
     
     id = Column(Integer, primary_key=True, index=True)

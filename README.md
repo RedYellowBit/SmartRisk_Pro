@@ -1,143 +1,18 @@
 # SmartRisk Pro
 
-> **Enterprise Credit Risk & Capital Management Platform**
+A local FastAPI dashboard for exploring credit models on synthetic loans. It computes expected loss from probability of default, loss given default and exposure at default. The stress and capital calculations are educational models. They have no regulatory certification.
 
-Investment banking-grade risk management system with Basel III compliance, credit modeling, and stress testing.
+## Run the loan demo
 
----
+From the repository root with Python 3.10 in a virtual environment:
 
-## ✨ Features
-
-**Credit Risk Modeling**
-- ML-based PD model (Logistic Regression + Calibration)
-- Model versioning with performance tracking
-- S&P rating scale mapping (AAA to D)
-
-**Risk Analytics**
-- Expected Loss (EL): PD × LGD × EAD
-- Unexpected Loss (UL): Portfolio volatility with correlation
-- Economic Capital (EC): VaR(99.9%) - EL
-- Concentration metrics: HHI, diversification score
-
-**Basel III Compliance**
-- IRB Foundation & Standardized approaches
-- Capital buffers (Conservation, Countercyclical, G-SIB)
-- Risk-weighted assets (RWA) computation
-
-**Stress Testing**
-- Severe Recession, Moderate Stress, Stagflation scenarios
-- Macro parameter shocks (unemployment, GDP, rates, housing)
-
----
-
-## 🛠️ Tech Stack
-
-**Backend**: FastAPI, SQLAlchemy, SQLite  
-**ML**: scikit-learn, NumPy, pandas, SciPy  
-**Frontend**: JavaScript, Chart.js  
-**Architecture**: Domain-Driven Design
-
----
-
-## 📦 Installation
-
-```bash
-# Clone and setup
-git clone <repository-url>
-cd smartrisk-pro
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-
-# Run
-python main.py
+```sh
+python -m pip install -r requirements.txt
+python -m unittest
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Open: `http://localhost:8000`
-
----
-
-## 🚀 Quick Start
-
-1. Load Portfolio Data (200 sample loans)
-2. Build Credit Model (train PD model)
-3. Assess Portfolio Risk (calculate EL, UL, EC)
-4. Run Stress Test (apply scenarios)
-5. Calculate Capital (Basel III requirements)
-
-API Docs: `http://localhost:8000/docs`
-
----
-
-## 📁 Project Structure
-
-```
-smartrisk-pro/
-├── domain/                    # Business logic
-│   ├── entities.py           # Loan, RiskScore, CapitalPosition
-│   ├── value_objects.py      # PD, LGD, EAD, UL
-│   └── services/             # Basel III, Stress, Analytics
-├── application/              # Use cases & workflows
-├── infrastructure/           # Data access layer
-├── models/                   # ML models & registry
-├── routes/                   # API endpoints
-├── frontend/                 # Dashboard UI
-├── database.py               # ORM models
-└── main.py                   # Entry point
-```
-
----
-
-## 📐 Key Formulas
-
-**Expected Loss**
-```
-EL = PD × LGD × EAD
-```
-
-**Unexpected Loss**
-```
-UL = EAD × LGD × √(PD × (1 - PD))
-```
-
-**Economic Capital**
-```
-EC = VaR(99.9%) - EL
-```
-
-**Basel III RWA**
-```
-RWA = K × 12.5 × EAD
-K = [LGD × N((N⁻¹(PD) + √ρ × N⁻¹(0.999)) / √(1-ρ)) - PD × LGD] × MA
-```
-
----
-
-## ⚙️ Configuration
-
-Create `.env`:
-```env
-DATABASE_URL=sqlite:///./smartrisk.db
-MODEL_REGISTRY_PATH=./model_registry
-API_PORT=8000
-```
-
----
-
-## 🧪 Testing
-
-```bash
-pip install pytest pytest-cov
-pytest --cov=.
-```
-
----
-
-<div align="center">
-
-**Built for Risk Professionals**
-
-</div>
+Open [the dashboard](http://127.0.0.1:8000/) or [the API docs](http://127.0.0.1:8000/docs). Start with POST /api/initialize, then POST /api/train and POST /api/calculate-risk. The application creates smartrisk.db and a local model_registry directory relative to the working directory. Load only artifacts you trust. The test suite includes a fresh SQLite schema check and a check that calibration folds fit their own scalers.
 
 ## Reproducing the independent credit benchmark
 
@@ -165,4 +40,4 @@ Use Python 3.10 in a fresh environment. Run `python -m pip install -r requiremen
 | Logistic | 0.8092 | 0.7063 | 0.1471 | 0.0431 |
 | Isotonic ensemble | 0.8145 | 0.7128 | 0.1428 | 0.0113 |
 
-The constant predictor's low calibration error reflects similar class prevalence after stratification. It cannot rank clients. The fixed benchmark reproduced the same figures twice. This single historical cohort cannot establish future performance, fairness or regulatory suitability. The application now also fits scaling within calibration and cross-validation folds and can load existing separate scalers. Six regression tests pass, including previously failing zero downturn, exposure limits and fold isolation checks.
+The constant predictor's low calibration error reflects similar class prevalence after stratification. It cannot rank clients. The fixed benchmark reproduced the same figures twice. This single historical cohort cannot establish future performance, fairness or regulatory suitability. The application now also fits scaling within calibration and cross-validation folds and can load existing separate scalers. Seven regression tests pass, including previously failing zero downturn, exposure limits and fold isolation checks.
