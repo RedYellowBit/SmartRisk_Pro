@@ -49,3 +49,18 @@ At the 0.5 threshold the calibrated model caught only **34.97% of defaults**. Av
 To check what drives predictions, the script shuffles each group of columns together across held-out clients ten times with seed 42. Repayment status had the largest mean increase in Brier loss (+0.05503), followed by payment amounts (+0.00166), bills (+0.00037) and credit limit (-0.00014). Shuffling can break correlations between groups. These are model-level diagnostics, not causal explanations for individual decisions.
 
 The constant predictor's low calibration error reflects similar class prevalence after stratification. It cannot rank clients. The fixed benchmark reproduced the same figures twice. This single historical cohort cannot establish future performance, fairness or regulatory suitability. The application now also fits scaling within calibration and cross-validation folds and can load existing separate scalers. Regression tests cover zero downturn, exposure limits, fold isolation, paired resampling and feature shuffling.
+
+## UCI operating points
+
+Run `python operating_points.py /path/to/uci350.zip` in the same environment. This separate experiment reuses the previously reported 6,000-row test partition. It is not a new external validation. Within the remaining rows we fit on 19,200, including three-fold calibration for the calibrated variants, then choose each cutoff on 4,800 validation rows. The search maximizes F2 on 0.01 through 0.99, breaking ties upward. We freeze all four models and cutoffs before scoring. No refit or winner selection follows.
+
+| Model | Precision / recall at .50 | F2 cutoff | Precision / recall there | PR-AUC | ROC-AUC | Brier |
+|---|---|---|---|---|---|---|
+| Scaled logistic | .7029 / .2193 | .11 | .2482 / .8817 | .4908 | .7061 | .1474 |
+| Histogram boosting | .6653 / .3595 | .12 | .3084 / .8440 | .5522 | .7715 | .1357 |
+| Boosting + sigmoid | .6924 / .3376 | .12 | .2970 / .8839 | .5543 | .7755 | .1352 |
+| Boosting + isotonic | .6757 / .3564 | .13 | .3092 / .8463 | .5514 | .7753 | .1352 |
+
+PR-AUC uses trapezoidal integration, distinct from average precision. The last three columns use probabilities and do not change with cutoff. At .50 even the boosted models miss most defaults. Lowering the cutoff recovers many but roughly seven in ten alerts then represent non-defaults. F2 illustrates a recall preference without assigning real lending costs. Calibration also involves fold ensembling, so differences cannot be attributed solely to the probability mapping.
+
+For isotonic boosting, ten grouped row permutations increased mean Brier loss by .0523 for repayment status, .0079 for payments, .0061 for bills and .0024 for credit limit. This measures model reliance. Correlated groups can substitute for each other and shuffling can create unrealistic combinations. These results neither explain an individual loan nor establish performance of the synthetic-loan API.
