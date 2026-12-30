@@ -19,18 +19,22 @@ Open [the dashboard](http://127.0.0.1:8000/) or [the API docs](http://127.0.0.1:
 I. Yeh (2009), [Default of Credit Card Clients](https://doi.org/10.24432/C55S3H), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Download the original archive](https://archive.ics.uci.edu/static/public/350/default+of+credit+card+clients.zip) outside this checkout. The benchmark verifies its checksum and selects 19 credit limit, repayment history, bill and payment features. It excludes customer ID, demographic columns and future default from inputs.
 
 ```mermaid
-flowchart LR
-  UCI[30000 records] --> Split[Stratified seed 42]
-  Split --> Train[24000 train]
-  Train --> Prior
-  Train --> Logistic[Fold-local standardization and logistic model]
-  Logistic --> Calibration[Three-fold isotonic calibration]
-  Split --> Test[6000 held out]
-  Prior --> Metrics
-  Logistic --> Metrics
-  Calibration --> Metrics
-  Test --> Metrics
+flowchart TD
+  UCI[Credit dataset] --> Split[Stratified split with seed 42]
+  Split --> Train[Training rows]
+  Train --> Prior[Class prior]
+  Train --> LR[Scaled logistic regression]
+  Train --> CV[Three-fold isotonic calibration]
+  Split --> Hold[Held-out rows]
+  Prior --> Metrics[Held-out metrics]
+  LR --> Metrics
+  CV --> Metrics
+  Hold --> Metrics
+  Metrics --> Compare[Paired Brier comparison]
+  Metrics --> Reliance[Permutation reliance]
 ```
+
+The benchmark runs separately from the loan interface. Permutation scores describe predictive reliance on this sample and cannot establish causality. Run `python -m unittest test_benchmark`.
 
 Use Python 3.10 in a fresh environment. Run `python -m pip install -r requirements.txt`, `python -m unittest`, then `python benchmark_credit.py /path/to/uci350.zip`. The independent benchmark does not write to the application registry. The loan API still uses its original five-feature contract. UCI lacks equivalent income and loan fields. Never present these figures as API accuracy.
 
